@@ -264,7 +264,7 @@ def detect(history: Sequence[dict[str, Any]]) -> list[RuleHit]:
             title=title,
             detail=(
                 f"{label} {fmt(current)} moving {per_min}/min, reaching the "
-                f"{fmt(limit)} limit in about {minutes:.0f} min if it continues"
+                f"{fmt(limit)} limit {_horizon_phrase(minutes)} if it continues"
             ),
             action=_action_for(channel, direction, minutes),
         ))
@@ -272,8 +272,31 @@ def detect(history: Sequence[dict[str, Any]]) -> list[RuleHit]:
     return hits
 
 
+def _horizon_phrase(minutes: float) -> str:
+    """
+    Say how far off a projected crossing is, at a precision the number deserves.
+
+    Rounding everything to whole minutes printed "in about 0 min" for anything
+    closer than thirty seconds, which reads as a broken readout rather than an
+    urgent one. Below a minute this drops to seconds, rounded to five because
+    the slope is a fit through noisy readings and a figure like "in about 13
+    seconds" claims an accuracy the fit does not have. Under ten seconds there
+    is no useful number left to quote, so it says so.
+    """
+    seconds = minutes * 60.0
+    if seconds < 10:
+        return "in under 10 seconds"
+    # Round to five first, then decide the unit. Deciding first lets 59.7 s
+    # round up and print "60 seconds", which is a minute written the long way.
+    rounded = int(round(seconds / 5.0) * 5)
+    if rounded < 60:
+        return f"in about {rounded} seconds"
+    whole = max(1, int(round(minutes)))
+    return f"in about {whole} minute{'' if whole == 1 else 's'}"
+
+
 def _action_for(channel: str, direction: str, minutes: float) -> str:
-    horizon = f"in the next {minutes:.0f} minutes"
+    horizon = _horizon_phrase(minutes)
     if channel == "temp_diff":
         return (
             f"Cooling performance is falling and will reach the failure limit "

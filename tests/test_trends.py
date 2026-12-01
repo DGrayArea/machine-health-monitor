@@ -228,3 +228,25 @@ def test_noisy_power_does_not_produce_a_trend():
     noisy = [7000.0 + rng.gauss(0, 250) for _ in range(20)]
     hits = trends.detect(history(noisy, channel="power", step_seconds=6))
     assert [h for h in hits if h.rule_id.startswith("trend_power")] == []
+
+
+def test_a_crossing_under_a_minute_away_is_quoted_in_seconds():
+    """
+    Whole minutes printed "in about 0 min" for anything inside thirty seconds,
+    which reads as a broken gauge rather than the most urgent warning the
+    system can give.
+    """
+    assert trends._horizon_phrase(0.23) == "in about 15 seconds"
+    assert trends._horizon_phrase(0.5) == "in about 30 seconds"
+    assert "0 min" not in trends._horizon_phrase(0.004)
+
+
+def test_the_horizon_never_says_sixty_seconds():
+    """59.7 s rounds up to 60, which is a minute written the long way."""
+    assert trends._horizon_phrase(0.995) == "in about 1 minute"
+    assert trends._horizon_phrase(0.955) == "in about 55 seconds"
+
+
+def test_whole_minutes_are_still_whole_minutes():
+    assert trends._horizon_phrase(1.4) == "in about 1 minute"
+    assert trends._horizon_phrase(2.6) == "in about 3 minutes"
