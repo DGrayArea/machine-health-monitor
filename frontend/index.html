@@ -6,7 +6,7 @@
   <title>Machine Health Monitor</title>
   <!-- ?v= is a cache buster. Bump it after editing styles.css or app.js and the
        browser is forced to fetch the new file instead of reusing a cached copy. -->
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
 
@@ -162,29 +162,6 @@
       <div class="chart-status" id="chart-status"></div>
     </section>
 
-    <!-- ---- Controls ---- -->
-    <h2 class="section-title">Simulator &amp; reports</h2>
-    <section class="panel controls">
-      <div class="control-group">
-        <span class="control-label">Simulator</span>
-        <button id="sim-start" class="btn">Start</button>
-        <button id="sim-stop" class="btn">Stop</button>
-      </div>
-      <div class="control-group">
-        <span class="control-label">Inject fault (demo)</span>
-        <button class="btn btn-warn" data-inject="overheat">Cooling fault</button>
-        <button class="btn btn-warn" data-inject="overload">Power overload</button>
-        <button class="btn btn-warn" data-inject="tool_wear">Worn tool</button>
-        <button class="btn" data-inject="reset">Reset</button>
-      </div>
-      <div class="control-group">
-        <span class="control-label">Download report</span>
-        <button id="dl-csv" class="btn btn-primary">CSV</button>
-        <button id="dl-pdf" class="btn btn-primary">PDF</button>
-      </div>
-      <p id="control-msg" class="muted control-msg"></p>
-    </section>
-
     <!-- ---- Alert history ---- -->
     <h2 class="section-title">
       Alert history
@@ -210,8 +187,34 @@
       Every prediction and alert is written to the audit log.
     </footer>
   </main>
+
+  <!-- ---- Controls ----
+       Docked to the bottom of the window rather than left at the foot of the
+       page. Injecting a fault and reading what it did are one action during a
+       demonstration, and the readout is at the top, so a control you have to
+       scroll to costs you the first few readings of the response. -->
+  <section class="controls dock">
+    <div class="control-group">
+      <span class="control-label">Simulator</span>
+      <button id="sim-start" class="btn">Start</button>
+      <button id="sim-stop" class="btn">Stop</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Inject fault (demo)</span>
+      <button class="btn btn-warn" data-inject="overheat">Cooling fault</button>
+      <button class="btn btn-warn" data-inject="overload">Power overload</button>
+      <button class="btn btn-warn" data-inject="tool_wear">Worn tool</button>
+      <button class="btn" data-inject="reset">Reset</button>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Download report</span>
+      <button id="dl-csv" class="btn btn-primary">CSV</button>
+      <button id="dl-pdf" class="btn btn-primary">PDF</button>
+    </div>
+    <p id="control-msg" class="muted control-msg"></p>
+  </section>
 </div>
 
-<script src="/app.js?v=6"></script>
+<script src="/app.js?v=7"></script>
 </body>
 </html>
